@@ -5,3 +5,9 @@ alembic
 psycopg2-binary
 python-jose
 passlib[bcrypt]
+python-multipart
+Pillow
+opencv-python
+face-recognition
+numpy
+python-magic

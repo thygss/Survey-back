@@ -1,4 +1,14 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Boolean
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    ForeignKey,
+    DateTime,
+    Boolean,
+    Text,
+    LargeBinary,
+    Float,
+)
 from sqlalchemy.orm import relationship
 from database import Base
 import datetime
@@ -7,6 +17,7 @@ import datetime
 class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     is_active = Column(Boolean, default=True)
@@ -52,3 +63,41 @@ class Vote(Base):
     voted_at = Column(DateTime, default=datetime.datetime.utcnow)
     poll = relationship("Poll", back_populates="votes")
     option = relationship("Option", back_populates="votes")
+
+
+class Photo(Base):
+    __tablename__ = "photos"
+    id = Column(Integer, primary_key=True, index=True)
+    filename = Column(String, nullable=False)
+    original_filename = Column(String, nullable=False)
+    file_path = Column(String, nullable=False)
+    file_size = Column(Integer)
+    content_type = Column(String)
+    uploaded_at = Column(DateTime, default=datetime.datetime.utcnow)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    face_encodings = relationship("FaceEncoding", back_populates="photo")
+    user = relationship("User")
+
+
+class FaceEncoding(Base):
+    __tablename__ = "face_encodings"
+    id = Column(Integer, primary_key=True, index=True)
+    photo_id = Column(Integer, ForeignKey("photos.id"))
+    encoding_data = Column(Text, nullable=False)  # JSON serialized encoding
+    confidence = Column(Float)
+    face_location = Column(String)  # JSON serialized coordinates
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    photo = relationship("Photo", back_populates="face_encodings")
+
+
+class FaceMatch(Base):
+    __tablename__ = "face_matches"
+    id = Column(Integer, primary_key=True, index=True)
+    photo1_id = Column(Integer, ForeignKey("photos.id"))
+    photo2_id = Column(Integer, ForeignKey("photos.id"))
+    similarity_score = Column(Float, nullable=False)
+    is_match = Column(Boolean, default=False)
+    threshold_used = Column(Float)
+    matched_at = Column(DateTime, default=datetime.datetime.utcnow)
+    photo1 = relationship("Photo", foreign_keys=[photo1_id])
+    photo2 = relationship("Photo", foreign_keys=[photo2_id])
